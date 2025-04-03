@@ -47,6 +47,14 @@ pub unsafe fn slice_from_c<'a, T>(ptr: *const T, len: u32) -> Option<&'a [T]> {
     }
 }
 
+pub fn as_upper_hex(data: &[u8]) -> Vec<u8> {
+    let mut res = Vec::with_capacity(data.len() * 2);
+    for b in data {
+        write!(res, "{:02X}", b).unwrap();
+    }
+    res
+}
+
 /// Wrapper type to print i32 enum values that are not guaranteed to fall within
 /// the known set of variants.
 pub struct EnumPrinter<T> {

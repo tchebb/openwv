@@ -132,7 +132,8 @@ impl Session {
             server_certificate = None;
         }
 
-        let content_id = init_data_to_content_id(init_data_type, init_data)?;
+        let content_id =
+            init_data_to_content_id(init_data_type, init_data, &device.request_id_format)?;
         let (msg, state) = match (CONFIG.encrypt_client_id, server_certificate) {
             (EncryptClientId::Always, None) => (
                 video_widevine::SignedMessage {

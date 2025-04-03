@@ -1,4 +1,5 @@
-use byteorder::{BE, ByteOrder};
+use byteorder::{BE, ByteOrder, LE};
+use core::sync::atomic::{AtomicU64, Ordering};
 use log::{info, warn};
 use rand::{RngExt, rand_core};
 use thiserror::Error;
@@ -6,6 +7,7 @@ use uuid::{Uuid, uuid};
 
 use crate::CdmError;
 use crate::ffi::cdm::InitDataType;
+use crate::util::as_upper_hex;
 use crate::video_widevine::LicenseType;
 use crate::video_widevine::license_request::{ContentIdentification, content_identification};
 
@@ -39,9 +41,8 @@ impl CdmError for InitDataError {
 pub fn init_data_to_content_id(
     init_data_type: InitDataType,
     init_data: &[u8],
+    request_id_format: &RequestIdFormat,
 ) -> Result<ContentIdentification, InitDataError> {
-    let rng = rand_core::UnwrapErr(rand::rngs::SysRng);
-
     // Note that CencDeprecated and WebmDeprecated seem to be required here,
     // despite their names. I tried using the newer InitData message, but the
     // license server I'm testing with rejects it.
@@ -52,7 +53,7 @@ pub fn init_data_to_content_id(
             let proto = content_identification::CencDeprecated {
                 pssh: vec![widevine_pssh_data.into()],
                 license_type: Some(LicenseType::Streaming as i32),
-                request_id: Some(rng.random_iter().take(16).collect()),
+                request_id: Some(request_id_format.generate_id()),
             };
 
             Ok(ContentIdentification {
@@ -64,7 +65,7 @@ pub fn init_data_to_content_id(
             let proto = content_identification::WebmDeprecated {
                 header: Some(init_data.into()),
                 license_type: Some(LicenseType::Streaming as i32),
-                request_id: Some(rng.random_iter().take(16).collect()),
+                request_id: Some(request_id_format.generate_id()),
             };
 
             Ok(ContentIdentification {
@@ -73,6 +74,30 @@ pub fn init_data_to_content_id(
             })
         }
         InitDataType::kKeyIds => Err(InitDataError::UnsupportedType),
+    }
+}
+
+pub enum RequestIdFormat {
+    Chrome,
+    Android(AtomicU64),
+}
+
+impl RequestIdFormat {
+    fn generate_id(&self) -> Vec<u8> {
+        let mut rng = rand_core::UnwrapErr(rand::rngs::SysRng);
+
+        match self {
+            RequestIdFormat::Chrome => rng.random_iter().take(16).collect(),
+            RequestIdFormat::Android(counter) => {
+                let mut request_id = [0u8; 16];
+
+                rng.fill(&mut request_id[..8]);
+                let ctr = counter.fetch_add(1, Ordering::Relaxed);
+                LE::write_u64(&mut request_id[8..], ctr);
+
+                as_upper_hex(&request_id)
+            }
+        }
     }
 }
 
