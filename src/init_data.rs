@@ -1,6 +1,6 @@
 use byteorder::{BE, ByteOrder};
 use log::{info, warn};
-use rand::{Rng, TryRngCore};
+use rand::{RngExt, rand_core};
 use thiserror::Error;
 use uuid::{Uuid, uuid};
 
@@ -40,7 +40,7 @@ pub fn init_data_to_content_id(
     init_data_type: InitDataType,
     init_data: &[u8],
 ) -> Result<ContentIdentification, InitDataError> {
-    let rng = rand::rngs::OsRng.unwrap_err();
+    let rng = rand_core::UnwrapErr(rand::rngs::SysRng);
 
     // Note that CencDeprecated and WebmDeprecated seem to be required here,
     // despite their names. I tried using the newer InitData message, but the

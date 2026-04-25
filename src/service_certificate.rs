@@ -1,7 +1,7 @@
 use aes::cipher::{BlockModeEncrypt, KeyIvInit};
 use log::info;
 use prost::Message;
-use rand::{Rng, TryRngCore};
+use rand::{RngExt, rand_core};
 use rsa::pkcs1::DecodeRsaPublicKey;
 use rsa::signature::Verifier;
 use thiserror::Error;
@@ -115,7 +115,7 @@ pub fn encrypt_client_id(
     cert: &ServerCertificate,
     client_id: &video_widevine::ClientIdentification,
 ) -> video_widevine::EncryptedClientIdentification {
-    let mut rng = rand::rngs::OsRng.unwrap_err();
+    let mut rng = rand_core::UnwrapErr(rand::rngs::SysRng);
     let privacy_key: Vec<u8> = (0..16).map(|_| rng.random()).collect();
     let privacy_iv: Vec<u8> = (0..16).map(|_| rng.random()).collect();
 
@@ -127,7 +127,7 @@ pub fn encrypt_client_id(
             client_id.encode_to_vec().as_slice(),
         );
 
-    let rsa_padding = rsa::Oaep::new::<sha1::Sha1>();
+    let rsa_padding = rsa::Oaep::<sha1::Sha1>::new();
     let encrypted_privacy_key = cert
         .key
         .encrypt(&mut rng, rsa_padding, &privacy_key)

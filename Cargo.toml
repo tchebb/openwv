@@ -17,18 +17,18 @@ thiserror = "2"
 log = "0.4"
 env_logger = { version = "0.11", default-features = false }
 byteorder = "1"
-rand = { version = "0.9", default-features = false, features = ["std", "os_rng"] }
+rand = { version = "0.10", default-features = false, features = ["std", "sys_rng"] }
 uuid = "1"
 
 ### RustCrypto crates
-rsa = "0.10.0-rc"
-sha1 = "0.11.0-rc"
-sha2 = "0.11.0-rc"
-cmac = "0.8.0-rc"
-hmac = "0.13.0-rc"
-aes = "0.9.0-rc"
-cbc = { version = "0.2.0-rc", features = ["alloc"] }
-ctr = "0.10.0-rc"
+rsa = "0.10.0-rc.17"
+sha1 = "0.11"
+sha2 = "0.11"
+cmac = "0.8"
+hmac = "0.13"
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
+ctr = "0.10"
 
 [build-dependencies]
 autocxx-build = { git = "https://github.com/tchebb/autocxx.git", branch = "openwv-fixes" }

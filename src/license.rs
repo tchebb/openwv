@@ -3,7 +3,7 @@ use byteorder::{BE, ByteOrder};
 use cmac::{Mac, digest::KeyInit};
 use log::info;
 use prost::Message;
-use rand::{Rng, TryRngCore};
+use rand::{RngExt, rand_core};
 use rsa::signature::{RandomizedSigner, SignatureEncoding};
 use thiserror::Error;
 
@@ -27,7 +27,7 @@ pub enum LicenseError {
     #[error("incorrect key or iv length")]
     BadKeyIvLength(#[from] aes::cipher::InvalidLength),
     #[error("bad padding in content key")]
-    BadContentKey(#[from] aes::cipher::block_padding::UnpadError),
+    BadContentKey(#[from] aes::cipher::block_padding::Error),
 }
 
 pub fn request_license(
@@ -35,7 +35,7 @@ pub fn request_license(
     server_certificate: Option<&ServerCertificate>,
     device: &WidevineDevice,
 ) -> (video_widevine::SignedMessage, Vec<u8>) {
-    let mut rng = rand::rngs::OsRng.unwrap_err();
+    let mut rng = rand_core::UnwrapErr(rand::rngs::SysRng);
     let key_control_nonce: u32 = rng.random();
 
     let mut req = video_widevine::LicenseRequest {
@@ -85,7 +85,7 @@ pub fn load_license_keys(
         .as_ref()
         .ok_or(LicenseError::NoSessionKey)?;
 
-    let padding = rsa::Oaep::new::<sha1::Sha1>();
+    let padding = rsa::Oaep::<sha1::Sha1>::new();
     let session_key = device.private_key.decrypt(padding, wrapped_key)?;
     let session_keys = derive_session_keys(request_bytes, &session_key)?;
 
