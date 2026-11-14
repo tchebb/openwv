@@ -85,8 +85,7 @@ pub fn load_license_keys(
         .as_ref()
         .ok_or(LicenseError::NoSessionKey)?;
 
-    let padding = rsa::Oaep::<sha1::Sha1>::new();
-    let session_key = device.private_key.decrypt(padding, wrapped_key)?;
+    let session_key = device.private_key.oaep_decrypt::<sha1::Sha1>(wrapped_key)?;
     let session_keys = derive_session_keys(request_bytes, &session_key)?;
 
     response.verify_signature(&session_keys.mac_server)?;

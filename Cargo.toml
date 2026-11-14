@@ -21,7 +21,7 @@ rand = { version = "0.10", default-features = false, features = ["std", "sys_rng
 uuid = "1"
 
 ### RustCrypto crates
-rsa = "0.10.0-rc.17"
+rsa = { version = "0.10", default-features = false, features = ["std", "encoding"] }
 sha1 = "0.11"
 sha2 = "0.11"
 cmac = "0.8"

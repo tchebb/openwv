@@ -17,7 +17,7 @@ const ROOT_PUBKEY: &[u8] = include_bytes!("../third-party/service_certificate_ro
 /// This is like [`video_widevine::DrmDeviceCertificate`] but with no optional
 /// fields, for infallible Client ID encryption.
 pub struct ServerCertificate {
-    key: rsa::RsaPublicKey,
+    key: rsa::PublicKey,
     serial_number: Vec<u8>,
     provider_id: String,
 }
@@ -85,7 +85,7 @@ pub fn parse_service_certificate(
             .as_slice(),
     )?;
 
-    let service_key = rsa::RsaPublicKey::from_pkcs1_der(ROOT_PUBKEY).unwrap();
+    let service_key = rsa::PublicKey::from_pkcs1_der(ROOT_PUBKEY).unwrap();
     let verifying_key = rsa::pss::VerifyingKey::<sha1::Sha1>::new(service_key);
     verifying_key.verify(&cert_bytes, &signature)?;
 
@@ -97,7 +97,7 @@ pub fn parse_service_certificate(
     }
 
     let res = ServerCertificate {
-        key: rsa::RsaPublicKey::from_pkcs1_der(cert.public_key())?,
+        key: rsa::PublicKey::from_pkcs1_der(cert.public_key())?,
         serial_number: cert
             .serial_number
             .ok_or(ServerCertificateError::MissingFields)?,
@@ -127,10 +127,9 @@ pub fn encrypt_client_id(
             client_id.encode_to_vec().as_slice(),
         );
 
-    let rsa_padding = rsa::Oaep::<sha1::Sha1>::new();
     let encrypted_privacy_key = cert
         .key
-        .encrypt(&mut rng, rsa_padding, &privacy_key)
+        .oaep_encrypt_with_rng::<sha1::Sha1, _>(&mut rng, &privacy_key)
         .unwrap();
 
     video_widevine::EncryptedClientIdentification {

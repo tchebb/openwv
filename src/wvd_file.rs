@@ -7,7 +7,7 @@ use thiserror::Error;
 use crate::video_widevine::ClientIdentification;
 
 pub struct WidevineDevice {
-    pub private_key: rsa::RsaPrivateKey,
+    pub private_key: rsa::PrivateKey,
     pub client_id: ClientIdentification,
 }
 
@@ -54,7 +54,7 @@ pub fn parse_wvd(wvd: &mut impl Read) -> Result<WidevineDevice, WvdError> {
         .read_to_end(&mut client_id_bytes)?;
 
     Ok(WidevineDevice {
-        private_key: rsa::RsaPrivateKey::from_pkcs1_der(&private_key_bytes)?,
+        private_key: rsa::PrivateKey::from_pkcs1_der(&private_key_bytes)?,
         client_id: ClientIdentification::decode(client_id_bytes.as_slice())?,
     })
 }
