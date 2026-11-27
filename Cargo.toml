@@ -1,6 +1,6 @@
 [package]
 name = "openwv"
-version = "1.1.4"
+version = "1.2.0"
 license = "LGPL-3.0-only"
 
 description = "Open reimplementation of Google's Widevine Content Decryption Module for browsers"
