@@ -101,10 +101,10 @@ fn decrypt_pattern(
     pattern_skip: usize,
     pattern_crypt: usize,
 ) {
-    let mut blocks = data.chunks_exact_mut(16);
+    let mut blocks = data.as_chunks_mut::<16>().0.iter_mut();
     while blocks.len() > 0 {
         for block in blocks.by_ref().take(pattern_crypt) {
-            decryptor.decrypt_block(block.try_into().unwrap());
+            decryptor.decrypt_block(block.into());
         }
 
         blocks.by_ref().take(pattern_skip).for_each(drop);
